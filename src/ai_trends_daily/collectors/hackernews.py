@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC
+from datetime import timezone
 
 from ai_trends_daily.config import Settings
 from ai_trends_daily.models import RawItem
@@ -36,7 +36,7 @@ class HackerNewsCollector(Collector):
             content = hit.get("comment_text") or hit.get("story_text") or title
             created = parse_datetime(hit.get("created_at"))
             if created is not None and created.tzinfo is None:
-                created = created.replace(tzinfo=UTC)
+                created = created.replace(tzinfo=timezone.utc)
             items.append(
                 RawItem(
                     source=self.name,
@@ -51,4 +51,3 @@ class HackerNewsCollector(Collector):
             )
         LOGGER.info("Collected %s Hacker News items", len(items))
         return items
-

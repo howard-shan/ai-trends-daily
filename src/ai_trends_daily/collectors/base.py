@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from abc import ABC, abstractmethod
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -27,7 +27,7 @@ class Collector(ABC):
 
 
 def utc_since(hours: int) -> datetime:
-    return datetime.now(UTC) - timedelta(hours=hours)
+    return datetime.now(timezone.utc) - timedelta(hours=hours)
 
 
 def parse_datetime(value: str | None) -> datetime | None:
@@ -94,4 +94,3 @@ def get_text(url: str, *, headers: dict[str, str] | None = None, timeout: int = 
         raise CollectorError(f"Network error while requesting {url}: {exc.reason}") from exc
     except TimeoutError as exc:
         raise CollectorError(f"Timeout while requesting {url}") from exc
-

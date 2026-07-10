@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from ai_trends_daily.config import Settings
 from ai_trends_daily.models import RawItem
@@ -38,7 +38,7 @@ class GitHubCollector(Collector):
         for record in records:
             created = parse_datetime(record.get("created_at"))
             if created is not None and created.tzinfo is None:
-                created = created.replace(tzinfo=UTC)
+                created = created.replace(tzinfo=timezone.utc)
             labels = [label.get("name") for label in record.get("labels", []) if isinstance(label, dict)]
             items.append(
                 RawItem(
@@ -59,4 +59,3 @@ class GitHubCollector(Collector):
             )
         LOGGER.info("Collected %s GitHub items", len(items))
         return items
-

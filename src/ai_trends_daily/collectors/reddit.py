@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC
+from datetime import timezone
 
 from ai_trends_daily.config import Settings
 from ai_trends_daily.models import RawItem
@@ -39,7 +39,10 @@ class RedditCollector(Collector):
             created_utc = data.get("created_utc")
             published_at = None
             if isinstance(created_utc, (int, float)):
-                published_at = __import__("datetime").datetime.fromtimestamp(created_utc, tz=UTC)
+                published_at = __import__("datetime").datetime.fromtimestamp(
+                    created_utc,
+                    tz=timezone.utc,
+                )
             permalink = data.get("permalink") or ""
             url = f"https://www.reddit.com{permalink}" if permalink.startswith("/") else str(data.get("url") or "")
             title = str(data.get("title") or "Untitled Reddit post")
@@ -61,4 +64,3 @@ class RedditCollector(Collector):
             )
         LOGGER.info("Collected %s Reddit items", len(items))
         return items
-
